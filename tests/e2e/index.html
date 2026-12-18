@@ -8,10 +8,13 @@
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 </style>
 <div id="court"><canvas id="c" aria-label="Lumen court"></canvas></div>
+<div id="rest" style="height: 150vh"><button id="b">a button of the page</button></div>
 <script type="module">
   // what src/components/lumen-app.tsx does with the host, without React: the host is the code under test
   import { mountLumen } from './host.js';
   window.frames = 0;
+  window.clicks = 0;
+  document.getElementById('b').addEventListener('click', () => window.clicks++);
   window.stats = null;
   mountLumen(document.getElementById('c'), (s) => { window.stats = s; window.frames++; })
     .then((h) => { window.lumen = h; }, (e) => { window.failed = String(e); });

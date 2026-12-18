@@ -13,7 +13,7 @@ mkdirSync(site, { recursive: true });
 // the host is TypeScript that imports "@/…": a bundle of it, with the one module the platform provides replaced by a stub
 await build({
   entryPoints: [`${root}src/game/lumen-host.ts`], bundle: true, format: 'esm', outfile: `${site}/host.js`, logLevel: 'warning',
-  alias: { '@/lib/preview-path-prefix': `${root}tests/e2e/preview-path-prefix.ts`, '@': `${root}src` },
+  alias: { '@/lib/preview-path-prefix': `${root}build/preview-path-prefix.ts`, '@': `${root}src` },
 });
 copyFileSync(`${root}tests/e2e/index.html`, `${site}/index.html`);
 copyFileSync(`${root}dist/Lumen.wasm`, `${site}/lumen.wasm`);
@@ -84,6 +84,31 @@ try {
   check('the best score is kept in localStorage', await page.evaluate(() => localStorage.getItem('lumen-best')) === '100');
   await open(480, 800);
   check('the next visit shows it', (await stats()).best === 100, JSON.stringify(await stats()));
+
+  // the keys are the game's while the court is what is looked at, and the page's otherwise (the page of Pages has text and links below the court)
+  const keydown = (code, extra = {}) => page.evaluate(([code, extra]) => {
+    const ev = new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true, ...extra });
+    document.getElementById('b').dispatchEvent(ev);
+    return ev.defaultPrevented;
+  }, [code, extra]);
+  const press = (code, extra = {}) => page.evaluate(([code, extra]) => {
+    const ev = new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true, ...extra });
+    document.body.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  }, [code, extra]);
+  check('a shortcut (Ctrl+D) is the browser\'s, not the paddle\'s', (await press('KeyD', { ctrlKey: true })) === false);
+  check('a key on a button of the page is the button\'s: Enter does not serve', (await keydown('Enter')) === false && (await stats()).phase === 0, JSON.stringify(await stats()));
+  await page.focus('#b');
+  await page.keyboard.press('Space');
+  check('and Space clicks it, once', (await page.evaluate(() => window.clicks)) === 1 && (await stats()).phase === 0, `${await page.evaluate(() => window.clicks)} clicks, phase ${(await stats()).phase}`);
+  await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); document.activeElement.blur(); });
+  await frames(2);
+  check('with the court scrolled away a key scrolls the page: it does not serve', (await press('Space')) === false && (await stats()).phase === 0, JSON.stringify(await stats()));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await frames(2);
+  const taken = await press('Space');
+  await frames(3);                                        // the module reads the key on its next tick
+  check('with the court in view the same key serves', taken === true && (await stats()).phase >= 1, JSON.stringify([taken, await stats()]));
 
   // a phone: the court is scaled into the screen and centred, and the wall shows above and below it
   await open(390, 844);

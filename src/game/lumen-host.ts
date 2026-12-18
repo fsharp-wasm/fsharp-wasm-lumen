@@ -72,14 +72,16 @@ export type LumenHandle = {
   serve: () => void;
 };
 
+/** `wasm` is where the module is served from; the page of the platform leaves it out (it is served below a preview path), a page that carries its own copy names it. */
 export async function mountLumen(
   canvas: HTMLCanvasElement,
   onFrame: (stats: LumenStats) => void,
+  wasm: string = wasmUrl(),
 ): Promise<LumenHandle> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This browser cannot open a drawing surface.");
 
-  const res = await fetch(wasmUrl());
+  const res = await fetch(wasm);
   if (!res.ok) throw new Error("The court module did not load.");
   const bytes = await res.arrayBuffer();
 
@@ -254,17 +256,28 @@ export async function mountLumen(
     if (ev.code === "Space" || ev.code === "Enter" || ev.code === "ArrowUp") return 3;
     return 0;
   };
+  // The keys are the game's while the court is what the player looks at: a key of a shortcut (Ctrl+D), a key on a link or a button (Enter), and a
+  // key while the court is scrolled away (Space scrolls a page, ArrowUp too) keep what they do for the page.
+  const theirs = (ev: KeyboardEvent) => {
+    if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+    if (ev.target instanceof Element && ev.target.closest("a, button, input, select, textarea, summary, [contenteditable]")) return false;
+    const r = canvas.getBoundingClientRect();
+    return r.top < window.innerHeight / 2 && r.bottom > window.innerHeight / 2;
+  };
+  const taken = new Set<string>();
   const onKeyDown = (ev: KeyboardEvent) => {
     const code = codeOf(ev);
-    if (!code) return;
+    if (!code || !theirs(ev)) return;
+    taken.add(ev.code);
     ev.preventDefault();
     unlock();
     ex.key(world, code, 1);
   };
+  // a key the game took is let go of by the game; the keyup of one it did not take is the page's (a Space on a button clicks it on the way up)
   const onKeyUp = (ev: KeyboardEvent) => {
     const code = codeOf(ev);
     if (!code) return;
-    ev.preventDefault();
+    if (taken.delete(ev.code)) ev.preventDefault();
     ex.key(world, code, 0);
   };
   const release = () => {
