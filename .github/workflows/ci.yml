@@ -78,7 +78,19 @@ jobs:
       - name: The game behind its host, in Chromium
         run: node tests/e2e/lumen.mjs
 
+      # the page that GitHub Pages serves: the committed module (checked above), the page, its script and the look of the platform, with the content
+      # security policy as a <meta>; tested below a path, as a project page is served.  .github/workflows/pages.yml publishes this artifact after a green run on main
+      - name: The page, as Pages serves it
+        run: |
+          node build/site.mjs
+          node tests/e2e/page.mjs
+
       - uses: actions/upload-artifact@v7
         with:
           name: Lumen.wasm
           path: dist/Lumen.wasm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pages
+          path: dist/site
+          if-no-files-found: error
