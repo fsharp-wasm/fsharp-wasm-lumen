@@ -10,165 +10,339 @@
   (type $Lumen_Brick (sub (struct (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut i32)) (field (mut i32)) (field (mut i32)) (field (mut (ref null $Lumen_Brick))))))
   (type $Lumen_Spark (sub (struct (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut i32)) (field (mut (ref null $Lumen_Spark))))))
   (type $Lumen_World (sub (struct (field (mut i32)) (field (mut i32)) (field (mut i32)) (field (mut i32)) (field (mut i32)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut f64)) (field (mut i32)) (field (mut f64)) (field (mut f64)) (field (mut i32)) (field (mut i32)) (field (ref $Lumen_Ball)) (field (ref $Lumen_Input)) (field (ref $Lumen_Trail)) (field (mut (ref $Lumen_Brick))) (field (ref $Lumen_Spark)))))
+  (type $GcArray_10 (array (mut (ref null $WasmStr))))
+  (type $GcArray_11 (array (mut i32)))
   ;; ── Imports ────────────────────────────────────────
-  (import "sfx" "tone" (func $sfx_tone (param i32)))
   (import "draw" "fillRect" (func $draw_fillRect (param f64) (param f64) (param f64) (param f64) (param f64) (param f64) (param f64) (param f64)))
   (import "draw" "fillCircle" (func $draw_fillCircle (param f64) (param f64) (param f64) (param f64) (param f64) (param f64) (param f64)))
   (import "draw" "cam" (func $draw_cam (param f64) (param f64)))
   (import "draw" "clear" (func $draw_clear (param f64) (param f64) (param f64)))
-  (import "env" "consolePrint" (func $consolePrint (param (ref $WasmStr))))
+  (import "sfx" "tone" (func $sfx_tone (param i32)))
+  ;; ── Tags (exception handling) ──────────────────────
+  (tag $fsharp_exn)
   ;; ── Functions ──────────────────────────────────────
   (func $mathSin (param $x f64) (result f64)
-    (local $twoPi f64)
-    (local $pi f64)
-    (local $k f64)
+    (local $xr f64)
+    (local $k i32)
+    (local $kf f64)
     (local $r f64)
     (local $t f64)
-    f64.const 6.2831853071795862
-    local.set $twoPi
-    f64.const 3.1415926535897931
-    local.set $pi
+    (local $quad i32)
+    (local $v f64)
     local.get $x
-    local.get $twoPi
-    f64.div
+    f64.const 1000000
+    f64.gt
+    if (result i32)
+      i32.const 1
+    else
+      local.get $x
+      f64.const -1000000
+      f64.lt
+    end
+    if (result f64)
+      local.get $x
+      f64.const 6.2831853071795862
+      local.get $x
+      f64.const 6.2831853071795862
+      f64.div
+      i32.trunc_f64_s
+      f64.convert_i32_s
+      f64.mul
+      f64.sub
+    else
+      local.get $x
+    end
+    local.set $xr
+    local.get $xr
+    f64.const 0.63661977236758138
+    f64.mul
+    local.get $xr
+    f64.const 0
+    f64.lt
+    if (result f64)
+      f64.const -0.5
+    else
+      f64.const 0.5
+    end
+    f64.add
     i32.trunc_f64_s
-    f64.convert_i32_s
     local.set $k
-    local.get $x
-    local.get $twoPi
     local.get $k
+    f64.convert_i32_s
+    local.set $kf
+    local.get $xr
+    local.get $kf
+    f64.const 1.5707963267341256
+    f64.mul
+    f64.sub
+    local.get $kf
+    f64.const 6.0771005065061922e-11
     f64.mul
     f64.sub
     local.set $r
     local.get $r
-    local.get $pi
-    f64.gt
-    if
-      local.get $r
-      local.get $twoPi
-      f64.sub
-      local.set $r
-    end
-    local.get $r
-    local.get $pi
-    f64.neg
-    f64.lt
-    if
-      local.get $r
-      local.get $twoPi
-      f64.add
-      local.set $r
-    end
-    local.get $r
     local.get $r
     f64.mul
     local.set $t
-    local.get $r
-    f64.const 1
-    local.get $t
-    f64.const -0.16666666666666666
-    local.get $t
-    f64.const 0.0083333333333333332
-    local.get $t
-    f64.const -0.00019841269841269841
-    local.get $t
-    f64.const 2.7557319223985888e-06
-    local.get $t
-    f64.const -2.505210838544172e-08
-    local.get $t
-    f64.const 1.6059043836821613e-10
-    local.get $t
-    f64.const -7.6471637318198164e-13
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
+    local.get $k
+    i32.const 3
+    i32.and
+    local.set $quad
+    local.get $quad
+    i32.const 1
+    i32.and
+    i32.const 0
+    i32.eq
+    if (result f64)
+      local.get $r
+      f64.const 1
+      local.get $t
+      f64.const -0.16666666666666666
+      local.get $t
+      f64.const 0.0083333333333333332
+      local.get $t
+      f64.const -0.00019841269841269841
+      local.get $t
+      f64.const 2.7557319223985893e-06
+      local.get $t
+      f64.const -2.505210838544172e-08
+      local.get $t
+      f64.const 1.6059043836821613e-10
+      local.get $t
+      f64.const -7.6471637318198164e-13
+      local.get $t
+      f64.const 2.8114572543455206e-15
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+    else
+      f64.const 1
+      local.get $t
+      f64.const -0.5
+      local.get $t
+      f64.const 0.041666666666666664
+      local.get $t
+      f64.const -0.0013888888888888889
+      local.get $t
+      f64.const 2.4801587301587302e-05
+      local.get $t
+      f64.const -2.7557319223985888e-07
+      local.get $t
+      f64.const 2.08767569878681e-09
+      local.get $t
+      f64.const -1.1470745597729725e-11
+      local.get $t
+      f64.const 4.7794773323873853e-14
+      local.get $t
+      f64.const -1.5619206968586225e-16
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+    end
+    local.set $v
+    local.get $quad
+    i32.const 2
+    i32.ge_s
+    if (result f64)
+      local.get $v
+      f64.neg
+    else
+      local.get $v
+    end
   )
   (func $mathCos (param $x f64) (result f64)
-    (local $twoPi f64)
-    (local $pi f64)
-    (local $k f64)
+    (local $xr f64)
+    (local $k i32)
+    (local $kf f64)
     (local $r f64)
     (local $t f64)
-    f64.const 6.2831853071795862
-    local.set $twoPi
-    f64.const 3.1415926535897931
-    local.set $pi
+    (local $quad i32)
+    (local $v f64)
     local.get $x
-    local.get $twoPi
-    f64.div
+    f64.const 1000000
+    f64.gt
+    if (result i32)
+      i32.const 1
+    else
+      local.get $x
+      f64.const -1000000
+      f64.lt
+    end
+    if (result f64)
+      local.get $x
+      f64.const 6.2831853071795862
+      local.get $x
+      f64.const 6.2831853071795862
+      f64.div
+      i32.trunc_f64_s
+      f64.convert_i32_s
+      f64.mul
+      f64.sub
+    else
+      local.get $x
+    end
+    local.set $xr
+    local.get $xr
+    f64.const 0.63661977236758138
+    f64.mul
+    local.get $xr
+    f64.const 0
+    f64.lt
+    if (result f64)
+      f64.const -0.5
+    else
+      f64.const 0.5
+    end
+    f64.add
     i32.trunc_f64_s
-    f64.convert_i32_s
     local.set $k
-    local.get $x
-    local.get $twoPi
     local.get $k
+    f64.convert_i32_s
+    local.set $kf
+    local.get $xr
+    local.get $kf
+    f64.const 1.5707963267341256
+    f64.mul
+    f64.sub
+    local.get $kf
+    f64.const 6.0771005065061922e-11
     f64.mul
     f64.sub
     local.set $r
     local.get $r
-    local.get $pi
-    f64.gt
-    if
-      local.get $r
-      local.get $twoPi
-      f64.sub
-      local.set $r
-    end
-    local.get $r
-    local.get $pi
-    f64.neg
-    f64.lt
-    if
-      local.get $r
-      local.get $twoPi
-      f64.add
-      local.set $r
-    end
-    local.get $r
     local.get $r
     f64.mul
     local.set $t
-    f64.const 1
-    local.get $t
-    f64.const -0.5
-    local.get $t
-    f64.const 0.041666666666666664
-    local.get $t
-    f64.const -0.0013888888888888889
-    local.get $t
-    f64.const 2.4801587301587302e-05
-    local.get $t
-    f64.const -2.7557319223985888e-07
-    local.get $t
-    f64.const 2.08767569878681e-09
-    local.get $t
-    f64.const -1.1470745597729725e-11
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
-    f64.mul
-    f64.add
+    local.get $k
+    i32.const 3
+    i32.and
+    local.set $quad
+    local.get $quad
+    i32.const 1
+    i32.and
+    i32.const 0
+    i32.eq
+    if (result f64)
+      f64.const 1
+      local.get $t
+      f64.const -0.5
+      local.get $t
+      f64.const 0.041666666666666664
+      local.get $t
+      f64.const -0.0013888888888888889
+      local.get $t
+      f64.const 2.4801587301587302e-05
+      local.get $t
+      f64.const -2.7557319223985888e-07
+      local.get $t
+      f64.const 2.08767569878681e-09
+      local.get $t
+      f64.const -1.1470745597729725e-11
+      local.get $t
+      f64.const 4.7794773323873853e-14
+      local.get $t
+      f64.const -1.5619206968586225e-16
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+    else
+      local.get $r
+      f64.const 1
+      local.get $t
+      f64.const -0.16666666666666666
+      local.get $t
+      f64.const 0.0083333333333333332
+      local.get $t
+      f64.const -0.00019841269841269841
+      local.get $t
+      f64.const 2.7557319223985893e-06
+      local.get $t
+      f64.const -2.505210838544172e-08
+      local.get $t
+      f64.const 1.6059043836821613e-10
+      local.get $t
+      f64.const -7.6471637318198164e-13
+      local.get $t
+      f64.const 2.8114572543455206e-15
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+      f64.add
+      f64.mul
+    end
+    local.set $v
+    local.get $quad
+    i32.const 1
+    i32.eq
+    if (result i32)
+      i32.const 1
+    else
+      local.get $quad
+      i32.const 2
+      i32.eq
+    end
+    if (result f64)
+      local.get $v
+      f64.neg
+    else
+      local.get $v
+    end
   )
   (func $rowCount (param $level_1 i32) (result i32) ;; exported as "rowCount"
     (local $r i32)
@@ -215,6 +389,7 @@
   )
   (func $shouldKeep (param $level_1 i32) (param $row i32) (param $col i32) (param $rows i32) (result i32) ;; exported as "shouldKeep"
     (local $kind i32)
+    (local $d f64)
     local.get $level_1
     i32.const 5
     i32.rem_s
@@ -281,6 +456,8 @@
             f64.convert_i32_s
             f64.sub
           end
+          local.set $d
+          local.get $d
           local.get $row
           f64.convert_i32_s
           f64.add
@@ -313,9 +490,9 @@
     f64.div
     local.set $bw
     local.get $index
-    i32.const 8
     local.get $rows
-    i32.mul
+    i32.const 3
+    i32.shl
     i32.ge_s
     if (result (ref $Lumen_Brick))
       f64.const 0
@@ -344,8 +521,8 @@
       local.set $row
       local.get $index
       local.get $row
-      i32.const 8
-      i32.mul
+      i32.const 3
+      i32.shl
       i32.sub
       local.set $col
       local.get $level_1
@@ -387,6 +564,7 @@
   (func $countAlive (param $b (ref $Lumen_Brick)) (result i32) ;; exported as "countAlive"
     (local $here i32)
     (local $matchValue (ref null $Lumen_Brick))
+    (local $n (ref $Lumen_Brick))
     local.get $b
     struct.get $Lumen_Brick 6
     i32.const 1
@@ -405,14 +583,17 @@
     if (result i32)
       local.get $here
     else
-      local.get $here
       local.get $matchValue
       ref.cast (ref $Lumen_Brick)
+      local.set $n
+      local.get $here
+      local.get $n
       call $countAlive
       i32.add
     end
   )
   (func $makeSparks (param $i i32) (result (ref $Lumen_Spark)) ;; exported as "makeSparks"
+    (local $rest (ref $Lumen_Spark))
     local.get $i
     i32.const 0
     i32.le_s
@@ -427,6 +608,11 @@
       ref.null $Lumen_Spark
       struct.new $Lumen_Spark
     else
+      local.get $i
+      i32.const 1
+      i32.sub
+      call $makeSparks
+      local.set $rest
       f64.const 0
       f64.const 0
       f64.const 0
@@ -434,15 +620,13 @@
       f64.const 0
       f64.const 0.47999999999999998
       local.get $i
-      local.get $i
-      i32.const 1
-      i32.sub
-      call $makeSparks
+      local.get $rest
       struct.new $Lumen_Spark
     end
   )
   (func $updateSparks (param $s (ref $Lumen_Spark)) (param $dt f64) ;; exported as "updateSparks"
     (local $matchValue (ref null $Lumen_Spark))
+    (local $n (ref $Lumen_Spark))
     local.get $s
     struct.get $Lumen_Spark 4
     f64.const 0
@@ -490,6 +674,8 @@
     else
       local.get $matchValue
       ref.cast (ref $Lumen_Spark)
+      local.set $n
+      local.get $n
       local.get $dt
       call $updateSparks
     end
@@ -497,7 +683,9 @@
   (func $spawn (param $s (ref $Lumen_Spark)) (param $n i32) (param $x f64) (param $y f64) ;; exported as "spawn"
     (local $ang f64)
     (local $matchValue (ref null $Lumen_Spark))
+    (local $nxt (ref $Lumen_Spark))
     (local $matchValue_1 (ref null $Lumen_Spark))
+    (local $nxt_1 (ref $Lumen_Spark))
     local.get $n
     i32.const 0
     i32.le_s
@@ -572,6 +760,8 @@
         else
           local.get $matchValue
           ref.cast (ref $Lumen_Spark)
+          local.set $nxt
+          local.get $nxt
           local.get $n
           i32.const 1
           i32.sub
@@ -589,6 +779,8 @@
         else
           local.get $matchValue_1
           ref.cast (ref $Lumen_Spark)
+          local.set $nxt_1
+          local.get $nxt_1
           local.get $n
           local.get $x
           local.get $y
@@ -1089,6 +1281,7 @@
     (local $sp f64)
     (local $nsp f64)
     (local $matchValue (ref null $Lumen_Brick))
+    (local $n (ref $Lumen_Brick))
     local.get $w
     struct.get $Lumen_World 18
     i32.const 0
@@ -1426,9 +1619,11 @@
       ref.is_null
       if
       else
-        local.get $w
         local.get $matchValue
         ref.cast (ref $Lumen_Brick)
+        local.set $n
+        local.get $w
+        local.get $n
         call $collide
       end
     end
@@ -1936,6 +2131,7 @@
     (local $cg f64)
     (local $cb f64)
     (local $matchValue (ref null $Lumen_Brick))
+    (local $n (ref $Lumen_Brick))
     local.get $b
     struct.get $Lumen_Brick 6
     i32.const 1
@@ -2081,6 +2277,8 @@
     else
       local.get $matchValue
       ref.cast (ref $Lumen_Brick)
+      local.set $n
+      local.get $n
       call $drawBricks
     end
   )
@@ -2088,6 +2286,7 @@
     (local $a f64)
     (local $rad f64)
     (local $matchValue (ref null $Lumen_Spark))
+    (local $n (ref $Lumen_Spark))
     local.get $s
     struct.get $Lumen_Spark 4
     f64.const 0
@@ -2171,6 +2370,8 @@
     else
       local.get $matchValue
       ref.cast (ref $Lumen_Spark)
+      local.set $n
+      local.get $n
       call $drawSparks
     end
   )
@@ -2717,7 +2918,35 @@
     struct.get $Lumen_Ball 1
   )
   (func $init (param $bestScore i32) (result (ref $Lumen_World)) ;; exported as "init"
+    (local $ball (ref $Lumen_Ball))
+    (local $input (ref $Lumen_Input))
+    (local $trail (ref $Lumen_Trail))
     (local $w (ref $Lumen_World))
+    f64.const 240
+    f64.const 720
+    f64.const 0
+    f64.const 0
+    f64.const 8
+    struct.new $Lumen_Ball
+    local.set $ball
+    f64.const 240
+    i32.const 0
+    i32.const 0
+    i32.const 0
+    i32.const 0
+    i32.const 0
+    i32.const 0
+    i32.const 0
+    struct.new $Lumen_Input
+    local.set $input
+    f64.const 240
+    f64.const 720
+    f64.const 240
+    f64.const 720
+    f64.const 240
+    f64.const 720
+    struct.new $Lumen_Trail
+    local.set $trail
     i32.const 0
     i32.const 0
     local.get $bestScore
@@ -2737,28 +2966,9 @@
     f64.const 305
     i32.const 0
     i32.const 0
-    f64.const 240
-    f64.const 720
-    f64.const 0
-    f64.const 0
-    f64.const 8
-    struct.new $Lumen_Ball
-    f64.const 240
-    i32.const 0
-    i32.const 0
-    i32.const 0
-    i32.const 0
-    i32.const 0
-    i32.const 0
-    i32.const 0
-    struct.new $Lumen_Input
-    f64.const 240
-    f64.const 720
-    f64.const 240
-    f64.const 720
-    f64.const 240
-    f64.const 720
-    struct.new $Lumen_Trail
+    local.get $ball
+    local.get $input
+    local.get $trail
     i32.const 1
     i32.const 0
     call $buildIndex
@@ -2820,4 +3030,7 @@
   (export "ballX" (func $ballX))
   (export "ballY" (func $ballY))
   (export "init" (func $init))
+  ;; ── Globals ─────────────────────────────────────────
+  (global $fsharp_exn_carrier (mut anyref)ref.null any
+)
 )
