@@ -40,9 +40,36 @@ The compiler is deterministic (the same revision compiles the same bytes, measur
 - `tests/e2e/lumen.mjs`: `src/game/lumen-host.ts`, bundled with esbuild, in Chromium: the court's pixels, the pointer and the keys, a
   serve and a brick, the best score across a reload, a phone-shaped window, `stop`.
 
+- `tests/e2e/page.mjs`: the page of Pages (below), as GitHub Pages serves it, below a path, in Chromium: what is in the HTML before a script runs (title,
+  description, canonical, Open Graph, JSON-LD, the text, the content security policy), a visitor without scripts, the game behind the page (Space and
+  Enter on the button, a brick, the best score), what a screen reader is told, the keyboard (Tab to the button, a ring), text contrast in the light and the
+  dark scheme, 320 px wide without sideways scrolling, a module that does not load.
+
 The page's React shell (`src/components`, `src/routes`) is not built here: it imports modules of the platform it was made on that are
 not in this repository (`@/lib/auth/provider`, `@/components/preview-host-bridge`). The test bundles the host alone and stubs the one
-platform module it needs (`tests/e2e/preview-path-prefix.ts`).
+platform module it needs (`build/preview-path-prefix.ts`).
+
+## The page on GitHub Pages
+
+`web/` is a page of its own, beside the React page of the platform (which stays as it is): semantic HTML with the facts of the game as text, `description`,
+canonical, Open Graph and Twitter tags, JSON-LD (`VideoGame`), a `<noscript>`, a score, a level and lives that are text, and what is said to a screen
+reader as the game changes. It carries no framework: the look is the platform's (`lib/runtime/runtime`: the bar, the tokens, light and dark), the game
+section keeps the colours of the court, and the script is `web/main.js` bundled with the host.
+
+```bash
+node build/site.mjs              # dist/site: the page, the bundle, the committed module, the look; the figures of the text are read from the files
+node tests/e2e/page.mjs          # the page below a path (/fsharp-wasm-lumen/), in Chromium
+node build/card.mjs              # web/card.png (1200 x 630, the link preview) from the page itself
+```
+
+CI builds and tests it and keeps `dist/site` as the `pages` artifact; `.github/workflows/pages.yml` publishes that artifact after a green run on `main`.
+It needs **Settings → Pages → Source: GitHub Actions** in the repository, and the address `https://fsharp-wasm.github.io/fsharp-wasm-lumen/` (the
+canonical address in `web/index.html` and `build/site.mjs`, `SITE_URL` to change it). Pages sends no response headers, so the content security policy
+is a `<meta>` (`build/site.mjs`).
+
+What is not done: a `robots.txt` and a `sitemap.xml` are read at the root of a host, which is the site `fsharp-wasm.github.io`, not this project page;
+a search engine finds the page from the links of that site. The court is a drawing on a canvas, so a screen reader is told the events of the game but not
+the picture; the game does not honour `prefers-reduced-motion`. Whether Googlebot indexes a page that runs WebAssembly GC was not measured.
 
 ## Licence
 

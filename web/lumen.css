@@ -1,0 +1,63 @@
+/* The page of Lumen.  The bar and the look of the platform come from runtime/frame.js and runtime/tokens.css (light and dark follow the system); the game
+   keeps the colours the module draws its court in (olive wall, amber light), so the game section carries them as its own, and everything below it is the platform's. */
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--fw-page); color: var(--fw-text); font-family: var(--fw-font); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ── the game: the whole window below the bar ───────────────────────────────────────────────── */
+.game {
+  --wall: #14170f; --hud: #1c2118; --line: #2e3628; --fg: #f4efe2; --muted: #b7b19f; --accent: #e6a23c;
+  --display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  height: 100vh; height: 100dvh; min-height: 34rem; overflow: hidden;
+  background: var(--wall); color: var(--fg); user-select: none; -webkit-user-select: none;
+}
+/* the bar of the platform is added by frame.js, and it is not there in a frame (?embed) */
+body:has(> .fw-bar) .game { height: calc(100vh - 2.5rem); height: calc(100dvh - 2.5rem); }
+/* the ring of the platform is teal; on the wall and on the amber button the cream one is the one that is seen */
+.game :focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+
+.hud { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; }
+.hud h1 { margin: 0; font: 600 .75rem/1 var(--fw-font); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.hud dl, .hud dt, .hud dd { margin: 0; }
+.hud dl > div { display: flex; flex-direction: column; }
+.hud dt { font-size: .75rem; line-height: 1.3; color: var(--muted); }
+.hud dd { font-family: var(--display); line-height: 1.1; }
+.score > div { flex-direction: row; align-items: baseline; gap: .5rem; }
+.score dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }  /* the number is the score; the word is for a screen reader */
+.score #score { font-size: 2rem; }
+.combo { font-size: 1.125rem; color: var(--accent); }
+.level { text-align: center; }
+.level dd { font-size: 1rem; }
+.best { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.best dd { font-size: 1.125rem; }
+.lives { display: inline-flex; gap: .375rem; }
+.lives i { width: .65rem; height: .65rem; border-radius: 50%; background: var(--line); }
+.lives i[data-on] { background: var(--accent); }
+
+.stage { position: relative; flex: 1; min-height: 0; }
+.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 1rem; pointer-events: none; }
+.card { pointer-events: auto; box-sizing: border-box; width: 100%; max-width: 24rem; padding: 2rem 1.5rem; text-align: center;
+        background: var(--hud); border: 1px solid var(--line); border-radius: 1.5rem; }
+.card h2 { margin: 0; font: 400 2rem/1.1 var(--display); color: var(--fg); }
+.card.title h2 { font-size: 3rem; }
+.card p { margin: .75rem 0 0; color: var(--muted); line-height: 1.5; }
+.card button { margin-top: 1.5rem; min-width: 8rem; min-height: 3rem; padding: 0 2rem; border: 0; border-radius: 9999px; background: var(--accent); color: var(--wall); font: 600 1rem var(--fw-font); cursor: pointer; }
+.hint { position: absolute; inset-inline: 1rem; bottom: 1.25rem; margin: 0; text-align: center; font-size: .875rem; color: var(--fg); }
+.banner { margin: 0; font: 400 2.25rem/1 var(--display); color: var(--fg); }
+
+/* ── the text below it: the platform's look ─────────────────────────────────────────────────── */
+.about { box-sizing: border-box; max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; font-size: var(--fw-size-base); line-height: var(--fw-leading-normal); color: var(--fw-text); }
+.about h2 { margin: 2.5rem 0 .75rem; font-size: var(--fw-size-xl); line-height: var(--fw-leading-snug); color: var(--fw-heading); }
+.about h2:first-child { margin-top: 0; }
+.about p, .about ul { margin: 0 0 1rem; }
+.about ul { padding-left: 1.25rem; }
+.about li { margin-bottom: .5rem; }
+.about a { color: var(--fw-link); }
+.about kbd, .about code { padding: .1em .35em; border: 1px solid var(--fw-line); border-radius: var(--fw-radius-sm); background: var(--fw-raised); font: .9em var(--fw-mono); }
+
+@media (min-width: 40rem) {
+  .hud { padding: 1rem 1.5rem; }
+  .score #score { font-size: 2.5rem; }
+}
