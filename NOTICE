@@ -1,0 +1,8 @@
+fsharp-wasm-lumen
+Copyright 2026 The fsharp-wasm contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Components that are not part of this work and keep their own licence:
+  lib/runtime   git submodule (fsharp-wasm-runtime), Apache-2.0; only its end-to-end helpers (tests/e2e/lib.mjs) are used, by the tests.
+  Fraunces and Outfit, which the page asks Google Fonts for (SIL Open Font Licence 1.1); they are not part of this repository.
