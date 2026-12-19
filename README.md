@@ -1,9 +1,21 @@
 # Lumen
 
-Keep the lantern aloft, clear the glass: a breakout. The game is F# (`wasm/Lumen.fs`), compiled to WebAssembly GC by
-[fsharp-wasm](https://github.com/fsharp-wasm/fsharp-wasm); the page (`src/`) is its host: the canvas, the pointer and the keys, the
-sound, the best score in `localStorage`. The module asks the host for five things (`clear`, `cam`, `fillRect`, `fillCircle`, `tone`) and
-passes numbers only.
+Keep the lantern aloft, clear the glass: a breakout, in two versions side by side until the maintainer says the new one replaces the old.
+
+- **The rewrite (`game/`)** is a program of the platform's stack: the rules are a pure step function (`Sim.step`, 60 Hz, random numbers from a seed, every run a journal that replays to the
+  same game), the game is a model, update and view of `FSharp.Gui`'s shell, the picture is a scene of `FSharp.Graphics`, and the canvas, the pointer, the keys, the sound and the best score
+  come from the runtime (`lib/runtime`). The page (`web/next/`) only starts the module and tells a screen reader what a drawing cannot. It is built as `/next/` beside the old page.
+- **The old game (`wasm/Lumen.fs`)** compiled to WebAssembly GC by [fsharp-wasm](https://github.com/fsharp-wasm/fsharp-wasm); the page (`src/`) is its host: the canvas, the pointer and the keys, the
+  sound, the best score in `localStorage`. The module asks the host for five things (`clear`, `cam`, `fillRect`, `fillCircle`, `tone`) and passes numbers only. It stays as the benchmark
+  of the rewrite and is what the live page serves.
+
+| | old (`wasm/`) | rewrite (`game/`) |
+|---|---|---|
+| module | 11 013 bytes, 596 lines of F# | 229 401 bytes (with the scene graph, the shell and the text engine), 863 lines of F# in three projects |
+| rules tested | `tests/play.mjs` through the host imports | 30 tests (`tests/Lumen.Tests`), the same under .NET and as WebAssembly GC |
+| page tested | `tests/e2e/lumen.mjs` (19 checks), `tests/e2e/page.mjs` (33) | `tests/e2e/next.mjs` (39) |
+
+The figures are of 2026-12-19; the rewrite's step of the game costs 0.007 ms on average and 0.1 ms at worst (`updateMs`, 2 s of play in headless Chromium), at 60 frames a second.
 
 ## Build and test
 
@@ -30,6 +42,18 @@ bash build/build.sh --check      # what CI does: fail when the committed module 
 ```
 
 The compiler is deterministic (the same revision compiles the same bytes, measured 2026-12-18), so the check is a byte comparison.
+
+## The rewrite
+
+```bash
+git submodule update --init lib/runtime lib/fsharp-wasm-core lib/graphics lib/gui lib/wasmecto
+bash build/test.sh                                   # the rules, under .NET and compiled to WebAssembly GC
+bash build/compile.sh game/Lumen.Browser dist/next   # dist/next/LumenApp.wasm
+node build/site.mjs --no-card                        # dist/site, with /next/ when dist/next/LumenApp.wasm exists
+node tests/e2e/next.mjs                              # the page, in Chromium: the keys and the wheel, the pointer, a serve five ways, the sound, a bot's game, the best score across a reload, a phone, a module that does not load
+```
+
+`/next/` is `noindex` until it replaces the old page. The module is not committed (the old one is, because the host that serves the live page has no compiler): CI builds it, and the `pages` artifact carries it to `/next/` when `main` is published.
 
 ## What the tests cover
 

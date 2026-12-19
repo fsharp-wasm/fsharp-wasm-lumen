@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Lumen as a browser module: the game in the shell of the gui library, drawn onto one <canvas> through the functions of runtime/gfx.js (fsharp-wasm-runtime), which also forwards the pointer, the
+       keys and the size to the exports of this module.  Compiled to WasmGC by the fsharp-wasm compiler: bash build/build.sh  ->  dist/LumenApp.wasm.  Only this project's last file becomes the
+       module's exports; the dependencies stay in their own projects. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <RootNamespace>Lumen.Browser</RootNamespace>
+    <AssemblyName>LumenApp</AssemblyName>
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>$(NoWarn);NU1900;NETSDK1188</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="LumenApp.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Lumen.App/Lumen.App.fsproj" />
+    <ProjectReference Include="../../lib/graphics/src/FSharp.Graphics.Canvas/FSharp.Graphics.Canvas.fsproj" />
+    <ProjectReference Include="../../lib/runtime/src/FSharpWasmRuntime.fsproj" />
+  </ItemGroup>
+</Project>
