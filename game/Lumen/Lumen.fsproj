@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rules of Lumen as values: the court, the levels, and `step`, a function from the state of the game and the input of one frame to the next state.  No host, no drawing, no clock and no
+       random but the seed in the state: the same inputs give the same game under .NET and as WebAssembly GC, so a game is a replay and a test is a replay.  Written in the subset
+       fsharp-wasm compiles. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Lumen</AssemblyName>
+    <RootNamespace>Lumen</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Level.fs" />
+    <Compile Include="Sim.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../lib/fsharp-wasm-core/FSharp.Wasm.Sim/FSharp.Wasm.Sim.fsproj" />
+  </ItemGroup>
+</Project>
