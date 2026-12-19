@@ -7,16 +7,19 @@ on:
 
 env:
   # the compiler the module is built with (a fsharp-wasm revision; replace by a release binary when there is one)
-  COMPILER_REF: 67a6ed75211bd0c2978bc724243e1db238a142b2
+  COMPILER_REF: b4f793aaeea2dcad844abe2a3edb8e98dabe59f4
 
 jobs:
   # The game as WebAssembly GC: compiled by fsharp-wasm, played without a screen under Node, then behind its real host in Chromium.
   wasm:
     runs-on: ubuntu-24.04   # Playwright does not support chromium on ubuntu-latest (26.04) yet
+    env:
+      FSHARP_WASM_DIR: ${{ github.workspace }}/compiler
+      FSHARP_COMPILER: ${{ github.workspace }}/compiler/vendor/fsharp/artifacts/bin/fsc/Release/net10.0/fsc.dll
     steps:
       - uses: actions/checkout@v6
       - name: Submodules
-        run: git submodule update --init lib/runtime
+        run: git submodule update --init lib/runtime lib/fsharp-wasm-core lib/graphics lib/gui lib/wasmecto
 
       - name: Compiler checkout
         uses: actions/checkout@v6
@@ -63,10 +66,13 @@ jobs:
 
       # --check: the module that is committed for the page (the host that serves it has no F# compiler) is the module the source compiles to
       - name: Build Lumen.wasm, and the committed module is its build
-        env:
-          FSHARP_WASM_DIR: ${{ github.workspace }}/compiler
-          FSHARP_COMPILER: ${{ github.workspace }}/compiler/vendor/fsharp/artifacts/bin/fsc/Release/net10.0/fsc.dll
         run: bash build/build.sh --check
+
+      # the rewrite on the stack (scene graph, shell, runtime): its rules under .NET and as WebAssembly GC, then the module the page loads
+      - name: The rules of the rewrite, under .NET and as WebAssembly GC
+        run: bash build/test.sh
+      - name: Build LumenApp.wasm
+        run: bash build/compile.sh game/Lumen.Browser dist/next
 
       - name: The game without a screen
         run: node tests/play.mjs
@@ -85,10 +91,17 @@ jobs:
           node build/site.mjs
           node tests/e2e/page.mjs
 
+      - name: The rewrite (/next/), behind the runtime of the platform, in Chromium
+        run: node tests/e2e/next.mjs
+
       - uses: actions/upload-artifact@v7
         with:
           name: Lumen.wasm
           path: dist/Lumen.wasm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LumenApp.wasm
+          path: dist/next/LumenApp.wasm
       - uses: actions/upload-artifact@v7
         with:
           name: pages

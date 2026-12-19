@@ -6,7 +6,7 @@
 // content security policy is a <meta> as the first element of <head>, before any script or stylesheet it governs; the figures of the text
 // (size of the module, lines of the game) are filled in from the files, so that they are not written twice.
 import { build } from "esbuild";
-import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -39,3 +39,22 @@ const html = readFileSync(at("web/index.html"), "utf8")
   .replace(/<head[^>]*>/i, (open) => `${open}\n  <meta http-equiv="Content-Security-Policy" content="${policy}">`);
 writeFileSync(join(to, "index.html"), html);
 console.log(`site: ${to} (module ${bytes} bytes, game ${lines} lines, ${statSync(join(to, "lumen.js")).size} bytes of script)`);
+
+// the rewrite on the platform's stack, beside the page that is live: next/ (build/compile.sh game/Lumen.Browser dist/next makes the module; without it the page is left out)
+const nextWasm = process.env.LUMEN_NEXT_WASM ?? at("dist/next/LumenApp.wasm");
+if (existsSync(nextWasm)) {
+  const next = join(to, "next");
+  mkdirSync(next, { recursive: true });
+  await build({ entryPoints: [at("web/next/main.js")], outfile: join(next, "lumen.js"), bundle: true, format: "esm", target: "es2022", minify: true, logLevel: "warning" });
+  cpSync(at("web/next/next.css"), join(next, "next.css"));
+  cpSync(nextWasm, join(next, "LumenApp.wasm"));
+  const sources = ["game/Lumen/Level.fs", "game/Lumen/Sim.fs", "game/Lumen.App/Model.fs", "game/Lumen.App/View.fs", "game/Lumen.App/App.fs", "game/Lumen.Browser/LumenApp.fs"];
+  const gameLines = sources.reduce((n, f) => n + readFileSync(at(f), "utf8").trimEnd().split("\n").length, 0);
+  const testCount = ["tests/Lumen.Tests/Tests.fs", "tests/Lumen.Tests/AppTests.fs"].reduce((n, f) => n + (readFileSync(at(f), "utf8").match(/testCase "/g) ?? []).length, 0);
+  const nextBytes = statSync(nextWasm).size;
+  const nextFigures = { url, bytes: nextBytes.toLocaleString("en-US"), kb: String(Math.round(nextBytes / 1000)), lines: String(gameLines), tests: String(testCount) };
+  writeFileSync(join(next, "index.html"), readFileSync(at("web/next/index.html"), "utf8")
+    .replace(/\{\{(\w+)\}\}/g, (_, key) => nextFigures[key] ?? (() => { throw new Error(`next/index.html asks for {{${key}}}, which build/site.mjs does not know`); })())
+    .replace(/<head[^>]*>/i, (open) => `${open}\n  <meta http-equiv="Content-Security-Policy" content="${policy}">`));
+  console.log(`site: next/ (module ${nextBytes} bytes, game ${gameLines} lines, ${testCount} tests)`);
+} else console.log(`site: no next/ (${nextWasm} is not there)`);

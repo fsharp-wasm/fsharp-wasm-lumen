@@ -2,3 +2,9 @@ dist/
 node_modules/
 wasm/bin/
 wasm/obj/
+
+# the game and its tests
+/game/*/bin/
+/game/*/obj/
+/tests/*/bin/
+/tests/*/obj/

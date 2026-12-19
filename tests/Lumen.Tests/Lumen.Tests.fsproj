@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests of Lumen, written with Wasmecto: the levels, the rules of a step, and the games that are replays.  Under .NET: `dotnet run`; as WebAssembly GC: tests/Lumen.WasmTests (`bash build/test.sh`). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>$(NoWarn);NU1900;NETSDK1188</NoWarn>
+    <FSHARP_WASM_CORE_DIR Condition="'$(FSHARP_WASM_CORE_DIR)' == ''">$(MSBuildThisFileDirectory)../../lib/fsharp-wasm-core</FSHARP_WASM_CORE_DIR>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Tests.fs" />
+    <Compile Include="AppTests.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../game/Lumen/Lumen.fsproj" />
+    <ProjectReference Include="../../game/Lumen.App/Lumen.App.fsproj" />
+    <ProjectReference Include="../../lib/wasmecto/src/Wasmecto.fsproj" />
+  </ItemGroup>
+</Project>
