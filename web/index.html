@@ -4,81 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lumen — a breakout game in F# on WebAssembly GC</title>
-  <meta name="description" content="Lumen is a free breakout game in F#, compiled to WebAssembly GC. Play it in your browser with a mouse, a finger or the keyboard: no install, no account.">
-  <link rel="canonical" href="{{url}}">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="description" content="Lumen is a free breakout game in F#, compiled to WebAssembly GC and drawn by the fsharp-wasm scene graph. Play it in your browser with a mouse, a finger or the keyboard: no install, no account.">
+  <link rel="canonical" href="{{url}}next/">
+  <!-- the rewrite on the platform's stack, beside the page that is live: not indexed until it replaces it -->
+  <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="fsharp-wasm">
-  <meta property="og:title" content="Lumen — a breakout game in F# on WebAssembly GC">
-  <meta property="og:description" content="Keep the lantern aloft, clear the glass. The whole game is one F# file compiled to a {{kb}} kB WebAssembly GC module.">
-  <meta property="og:url" content="{{url}}">
-  <meta property="og:image" content="{{url}}card.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The court of Lumen: rows of green glass bricks above an amber paddle and ball on a dark olive wall.">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="runtime/tokens.css">
-  <link rel="stylesheet" href="lumen.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "VideoGame",
-    "name": "Lumen",
-    "url": "{{url}}",
-    "description": "A breakout game: keep the lantern aloft and clear the glass. Written in F#, compiled to WebAssembly GC, played in the browser.",
-    "image": "{{url}}card.png",
-    "genre": "Arcade",
-    "playMode": "SinglePlayer",
-    "applicationCategory": "Game",
-    "gamePlatform": "Web browser",
-    "operatingSystem": "Any with a browser that runs WebAssembly GC",
-    "inLanguage": "en",
-    "isAccessibleForFree": true,
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "license": "https://www.apache.org/licenses/LICENSE-2.0",
-    "codeRepository": "https://github.com/fsharp-wasm/fsharp-wasm-lumen",
-    "programmingLanguage": "F#",
-    "author": { "@type": "Organization", "name": "fsharp-wasm", "url": "https://github.com/fsharp-wasm" }
-  }
-  </script>
-  <script src="runtime/frame.js" data-compact data-here="Lumen"></script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../runtime/tokens.css">
+  <link rel="stylesheet" href="../lumen.css">
+  <link rel="stylesheet" href="next.css">
+  <script src="../runtime/frame.js" data-compact data-here="Lumen"></script>
   <script type="module" src="lumen.js"></script>
 </head>
 <body data-phase="-1">
   <main>
     <section class="game" aria-labelledby="title">
-      <header class="hud">
-        <div class="id">
-          <h1 id="title">Lumen</h1>
-          <dl class="score"><div><dt>Score</dt><dd id="score">0</dd><dd id="combo" class="combo"></dd></div></dl>
-        </div>
-        <dl class="level"><div><dt id="level">Level 1</dt><dd id="level-name">Kindling</dd></div></dl>
-        <div class="best">
-          <dl><div><dt>Best</dt><dd id="best">0</dd></div></dl>
-          <span id="lives" class="lives" role="img" aria-label="3 lives"><i></i><i></i><i></i></span>
-        </div>
-      </header>
-
+      <h1 id="title" class="sr-only">Lumen</h1>
       <div class="stage">
-        <canvas id="court" role="img" aria-label="The court of Lumen, a breakout game. Move the paddle with the mouse, a finger, the arrow keys or A and D; Space serves."></canvas>
-        <div class="overlay">
-          <section id="card" class="card" aria-labelledby="card-title" hidden>
-            <h2 id="card-title">Lighting the court</h2>
-            <p id="card-text">Loading the F# WebAssembly module.</p>
-            <button id="serve" type="button" hidden>Serve</button>
-          </section>
-          <p id="hint" class="hint" hidden>Click, tap, or press space to serve</p>
-          <p id="banner" class="banner" hidden>Cleared</p>
-        </div>
+        <!-- the whole game is drawn on the canvas; the module says what a screen reader needs through the live region and the list below -->
+        <canvas id="court" role="application" aria-roledescription="game" aria-label="Lumen, a breakout game. Move the paddle with the mouse, a finger, the arrow keys or A and D; Space serves."></canvas>
         <noscript>
           <div class="overlay"><section class="card">
             <h2>Lumen needs JavaScript</h2>
-            <p>The game is a WebAssembly module and a small script that draws it. Turn scripts on for this page and reload it.</p>
+            <p>The game is a WebAssembly module and a small script that starts it. Turn scripts on for this page and reload it.</p>
           </section></div>
         </noscript>
       </div>
+      <dl id="facts" class="sr-only" aria-label="The game now">
+        <div><dt>Score</dt><dd id="score">0</dd></div>
+        <div><dt>Best</dt><dd id="best">0</dd></div>
+        <div><dt>Level</dt><dd id="level">1</dd></div>
+        <div><dt>Lives</dt><dd id="lives">3</dd></div>
+      </dl>
       <p id="status" class="sr-only" role="status" aria-live="polite"></p>
     </section>
 
@@ -89,20 +46,23 @@
       <ul>
         <li><strong>Mouse or finger:</strong> the paddle follows the pointer. Click or tap the court to serve.</li>
         <li><strong>Keyboard:</strong> the left and right arrows, or <kbd>A</kbd> and <kbd>D</kbd>, move the paddle; <kbd>Space</kbd>, <kbd>Enter</kbd> or the up arrow serves.</li>
-        <li><strong>Courts:</strong> Kindling, Checker, Cloister, Diamond and Hearth are five shapes that come round again. Every court has more rows, a faster lantern and a narrower paddle than the one before, up to a limit.</li>
+        <li><strong>Courts:</strong> Kindling, Checker, Cloister, Diamond and Hearth are five shapes that come round again. Every court has more rows, a faster lantern and a narrower paddle than the one before.</li>
       </ul>
 
       <h2>What it is</h2>
-      <p>The whole game — the courts, the collisions, the scoring, the sparks — is one F# file of {{lines}} lines, compiled by
-         <a href="https://github.com/fsharp-wasm/fsharp-wasm">fsharp-wasm</a> to a WebAssembly GC module of {{bytes}} bytes. The page only does what a module cannot:
-         it draws the rectangles and circles the module asks for on a canvas, forwards the pointer and the keys, plays the tones and keeps the best score in <code>localStorage</code>.
+      <p>The rules are a function: <code>Sim.step</code> takes what the player is doing and the state of the game and gives the next state, sixty times a second whatever the display does, with the random numbers
+         from a seed. Because of that every run is its inputs and nothing else: the game keeps them in a journal, replays them to check that the game on the screen is the one they make, and the same {{tests}} tests
+         pass under .NET and compiled to WebAssembly, with the same digest for a bot's twelve thousand steps. What the player sees is a scene of <a href="https://github.com/fsharp-wasm/fsharp-wasm-graphics">fsharp-wasm-graphics</a>
+         built by <a href="https://github.com/fsharp-wasm/fsharp-wasm-gui">fsharp-wasm-gui</a> and drawn on a canvas; the game is {{lines}} lines of F# in three small projects on that stack, compiled by
+         <a href="https://github.com/fsharp-wasm/fsharp-wasm">fsharp-wasm</a> into a WebAssembly GC module of {{bytes}} bytes, which holds the scene graph, the shell and the text engine as well.
+         The page only starts it: the script forwards the pointer and the keys, and the module plays its tones and keeps the best score in <code>localStorage</code>.
          Nothing is sent anywhere, and there is no account, no advertising and no tracking.</p>
 
       <h2>Browsers</h2>
       <p>Lumen needs WebAssembly GC: Chrome and Edge 119 or later, Firefox 120 or later, Safari 18.2 or later.</p>
 
       <h2>Accessibility</h2>
-      <p>The game can be played with the keyboard alone, the page announces a serve, a lost ball, a cleared court and the end of a game to a screen reader, and the score, the level and the lives are text.
+      <p>The game can be played with the keyboard alone, the page announces a serve, a lost ball, a cleared court and the end of a game to a screen reader, and the score, the level and the lives are kept in a list beside the canvas that a screen reader can read at any time.
          The court itself is a drawing on a canvas and is not described to a screen reader piece by piece, and the game does not slow down for people who ask their system for less motion.
          It is a game of timing; it has no mode that plays for you.</p>
 
