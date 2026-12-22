@@ -1,6 +1,6 @@
 // The page of Lumen: the score, the level, the lives, the card and what a screen reader is told are elements of the page; the court is the canvas the host draws on.
 // The host (src/game/lumen-host.ts) is the same one the page of the platform uses; it is bundled with this file by build/site.mjs.
-import { mountLumen } from "../src/game/lumen-host.ts";
+import { mountLumen } from "../../src/game/lumen-host.ts";
 
 const $ = (id) => document.getElementById(id);
 const number = new Intl.NumberFormat("en-US");

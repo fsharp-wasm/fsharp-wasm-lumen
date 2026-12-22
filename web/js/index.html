@@ -3,30 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lumen — a breakout game in F# on WebAssembly GC</title>
+  <title>Lumen (JS version) — a breakout game in F# on WebAssembly GC</title>
   <meta name="description" content="Lumen is a free breakout game in F#, compiled to WebAssembly GC. Play it in your browser with a mouse, a finger or the keyboard: no install, no account.">
-  <link rel="canonical" href="{{url}}">
+  <link rel="canonical" href="{{url}}js/">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="fsharp-wasm">
-  <meta property="og:title" content="Lumen — a breakout game in F# on WebAssembly GC">
+  <meta property="og:title" content="Lumen (JS version) — a breakout game in F# on WebAssembly GC">
   <meta property="og:description" content="Keep the lantern aloft, clear the glass. The whole game is one F# file compiled to a {{kb}} kB WebAssembly GC module.">
-  <meta property="og:url" content="{{url}}">
+  <meta property="og:url" content="{{url}}js/">
   <meta property="og:image" content="{{url}}card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The court of Lumen: rows of green glass bricks above an amber paddle and ball on a dark olive wall.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="runtime/tokens.css">
-  <link rel="stylesheet" href="lumen.css">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../runtime/tokens.css">
+  <link rel="stylesheet" href="../lumen.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "VideoGame",
-    "name": "Lumen",
-    "url": "{{url}}",
+    "name": "Lumen (JS version)",
+    "alternateName": "Lumen, the first version, with a JavaScript host",
+    "url": "{{url}}js/",
     "description": "A breakout game: keep the lantern aloft and clear the glass. Written in F#, compiled to WebAssembly GC, played in the browser.",
     "image": "{{url}}card.png",
     "genre": "Arcade",
@@ -43,12 +44,13 @@
     "author": { "@type": "Organization", "name": "fsharp-wasm", "url": "https://github.com/fsharp-wasm" }
   }
   </script>
-  <script src="runtime/frame.js" data-compact data-here="Lumen"></script>
+  <script src="../runtime/frame.js" data-compact data-here="Lumen"></script>
   <script type="module" src="lumen.js"></script>
 </head>
 <body data-phase="-1">
   <main>
     <section class="game" aria-labelledby="title">
+      <p class="edition"><strong>JS version</strong> <a href="../">WasmGC scene graph version</a></p>
       <header class="hud">
         <div class="id">
           <h1 id="title">Lumen</h1>
@@ -97,6 +99,11 @@
          <a href="https://github.com/fsharp-wasm/fsharp-wasm">fsharp-wasm</a> to a WebAssembly GC module of {{bytes}} bytes. The page only does what a module cannot:
          it draws the rectangles and circles the module asks for on a canvas, forwards the pointer and the keys, plays the tones and keeps the best score in <code>localStorage</code>.
          Nothing is sent anywhere, and there is no account, no advertising and no tracking.</p>
+
+      <h2>Two versions</h2>
+      <p>This is the <strong>JS version</strong>, the first Lumen: the game is one F# module, and a host written in JavaScript draws what the module asks for, forwards the pointer and the keys and plays the tones.
+         The <a href="../">WasmGC scene graph version</a> is the same game on the fsharp-wasm stack: the rules, the shell and the picture are F# in one module, and the page only starts it.
+         This one stays as the benchmark of what the stack saves.</p>
 
       <h2>Browsers</h2>
       <p>Lumen needs WebAssembly GC: Chrome and Edge 119 or later, Firefox 120 or later, Safari 18.2 or later.</p>

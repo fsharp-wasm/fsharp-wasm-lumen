@@ -1,7 +1,7 @@
-// End-to-end: the game as the page holds it.  dist/Lumen.wasm runs in a real Chromium (WebAssembly GC), behind the real host
+// End-to-end: the JS version of the game as the page holds it.  dist/Lumen.wasm runs in a real Chromium (WebAssembly GC), behind the real host
 // (src/game/lumen-host.ts: canvas, pointer, keys, sound, the best score in localStorage).  tests/play.mjs judges the game without a screen;
 // this is the proof that the host takes events, draws what the module asks for, and keeps what the player earned.
-//   bash build/build.sh && node tests/e2e/lumen.mjs
+//   bash build/build.sh && node tests/e2e/js-host.mjs
 import { mkdirSync, copyFileSync, cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
