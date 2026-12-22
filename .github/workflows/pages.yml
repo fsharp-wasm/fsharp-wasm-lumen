@@ -68,9 +68,14 @@ jobs:
             sleep 10
           done
           [ "$code" = 200 ] || { echo "::error::the live site answered $code"; exit 1; }
-          grep -q '<h1 id="title">Lumen</h1>' /tmp/index.html
+          # the root is the WasmGC scene graph version, /js/ the JS version: each answers, says which it is, and has its module
+          grep -q '<h1 id="title" class="sr-only">Lumen</h1>' /tmp/index.html
+          grep -q '<strong>WasmGC scene graph version</strong>' /tmp/index.html
           grep -q 'http-equiv="Content-Security-Policy"' /tmp/index.html
           grep -q 'application/ld+json' /tmp/index.html
-          curl -sI "${url}lumen.wasm" | tr -d '\r' | grep -iE '^content-type: application/wasm'
+          curl -sf "${url}js/" -o /tmp/js.html
+          grep -q '<strong>JS version</strong>' /tmp/js.html
+          curl -sI "${url}LumenApp.wasm" | tr -d '\r' | grep -iE '^content-type: application/wasm'
+          curl -sI "${url}js/lumen.wasm" | tr -d '\r' | grep -iE '^content-type: application/wasm'
           curl -sI "${url}card.png" | tr -d '\r' | grep -iE '^content-type: image/png'
           echo "Live: $url" >> "$GITHUB_STEP_SUMMARY"
