@@ -1,4 +1,0 @@
-/* The page of the rewrite: the canvas is the whole game section (the score, the level and the lives are drawn by the module), the rest is lumen.css. */
-.game { --wall: #14170f; }
-.stage canvas { cursor: default; outline: none; }
-.stage canvas:focus-visible { box-shadow: inset 0 0 0 3px var(--fg); }

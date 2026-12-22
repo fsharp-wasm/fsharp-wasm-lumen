@@ -1,23 +1,16 @@
-// End-to-end: the page of Lumen as GitHub Pages serves it — what build/site.mjs makes, below a path (/fsharp-wasm-lumen/), as the repository's project page is.
+// End-to-end: the JS version of Lumen (/js/) as GitHub Pages serves it — what build/site.mjs makes, below a path (/fsharp-wasm-lumen/), as the repository's project page is.
 // What a search engine or a link preview reads from the HTML before any script runs, what a keyboard and a screen reader find, and the game behind the real page.
-//   node build/site.mjs && node tests/e2e/page.mjs
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { serve, launch, checker } from '../../lib/runtime/tests/e2e/lib.mjs';
+//   node build/site.mjs && node tests/e2e/js.mjs
+import { launch, checker } from '../../lib/runtime/tests/e2e/lib.mjs';
+import { openSite } from './site.mjs';
+import { checkDocument } from './document.mjs';
 
-const root = fileURLToPath(new URL('../..', import.meta.url));
-const prefix = '/fsharp-wasm-lumen';
-const served = `${root}dist/pages-e2e`;
-rmSync(served, { recursive: true, force: true });
-mkdirSync(`${served}${prefix}`, { recursive: true });
-cpSync(`${root}dist/site`, `${served}${prefix}`, { recursive: true });
-
-const { server, base } = await serve(served);
+const { server, base, site } = await openSite();
 const { check, failures } = checker();
 const { browser, page, errors } = await launch();
 const requests = [];
 page.on('request', (r) => requests.push(r.url()));
-const home = `${base}${prefix}/`;
+const home = `${site}js/`;
 
 const frames = (n) => page.evaluate((n) => new Promise((done) => { let k = 0; const tick = () => (++k >= n ? done() : requestAnimationFrame(tick)); tick(); }), n);
 const phase = () => page.evaluate(() => Number(document.body.dataset.phase));
@@ -37,25 +30,10 @@ const contrast = (selector) => page.evaluate((selector) => {
 
 try {
   // ── what is in the HTML: a crawler that runs no script, a link preview ────────────────────────
-  const html = await (await page.request.get(home)).text();
-  const meta = (attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
-  const head = html.match(/<head[^>]*>([\s\S]*?)<\/head>/)[1];
-  check('the content security policy is the first element of <head> (a <meta>: Pages sends no headers)', /^\s*<meta http-equiv="Content-Security-Policy"/.test(head) && !/'unsafe-inline'|'unsafe-eval'/.test(head));
-  check('a language, a title and one h1 in the HTML', /<html lang="en">/.test(html) && /<title>[^<]{20,70}<\/title>/.test(html) && (html.match(/<h1[ >]/g) ?? []).length === 1);
-  const description = meta('name', 'description') ?? '';
-  check(`a description of a length a result can show (${description.length} characters)`, description.length >= 70 && description.length <= 160);
-  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? '';
-  check('a canonical address: absolute, https, the page of the repository', /^https:\/\/[^/]+\/fsharp-wasm-lumen\/$/.test(canonical), canonical);
-  check('the Open Graph and Twitter tags are there and agree with it',
-    meta('property', 'og:url') === canonical && meta('property', 'og:title') && meta('property', 'og:description') && meta('property', 'og:type') === 'website' &&
-    meta('property', 'og:image') === `${canonical}card.png` && meta('property', 'og:image:alt') && meta('name', 'twitter:card') === 'summary_large_image');
-  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? 'null');
-  check('structured data: a VideoGame (JSON-LD) that names the page, the picture and the licence', ld?.['@type'] === 'VideoGame' && ld.name === 'Lumen' && ld.url === canonical && ld.image === `${canonical}card.png` && /apache/.test(ld.license) && ld.isAccessibleForFree === true, JSON.stringify(ld));
-  check('the text a reader needs is in the HTML, not made by the script: how to play, what it needs', /Play Lumen/.test(html) && /WebAssembly GC/.test(html) && /<noscript>/.test(html) && /<kbd>Space<\/kbd>/.test(html));
-  check('no figure of the text was left unfilled', !/\{\{/.test(html) && /\d+ lines/.test(html) && /[\d,]+ bytes/.test(html));
-  const card = Buffer.from(await (await page.request.get(`${home}card.png`)).body());
-  check('the preview picture is there and is 1200 x 630', card.subarray(1, 4).toString() === 'PNG' && card.readUInt32BE(16) === 1200 && card.readUInt32BE(20) === 630);
-  check('the icon is there', (await page.request.get(`${home}favicon.svg`)).ok());
+  await checkDocument(page, check, { address: home, site, path: 'js/', name: 'Lumen (JS version)' });
+  const edition = await page.request.get(home).then((r) => r.text());
+  check('the page says it is the JS version, and the way to the other one is a link that leads there',
+    /<p class="edition"><strong>JS version<\/strong> <a href="\.\.\/">WasmGC scene graph version<\/a><\/p>/.test(edition) && (await page.request.get(`${site}`)).ok() && /WasmGC scene graph version/.test(await (await page.request.get(site)).text()));
 
   // ── a visitor without scripts ─────────────────────────────────────────────────────────────────
   const plain = await browser.newContext({ javaScriptEnabled: false });

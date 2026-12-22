@@ -47,6 +47,11 @@ body:has(> .fw-bar) .game { height: calc(100vh - 2.5rem); height: calc(100dvh - 
 .hint { position: absolute; inset-inline: 1rem; bottom: 1.25rem; margin: 0; text-align: center; font-size: .875rem; color: var(--fg); }
 .banner { margin: 0; font: 400 2.25rem/1 var(--display); color: var(--fg); }
 
+/* which of the two versions this page is, and the way to the other: a line on the wall above the court */
+.edition { flex: none; margin: 0; padding: .5rem 1rem 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; font-size: .75rem; line-height: 1.3; color: var(--muted); }
+.edition strong { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); }
+.edition a { color: var(--accent); }
+
 /* ── the text below it: the platform's look ─────────────────────────────────────────────────── */
 .about { box-sizing: border-box; max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; font-size: var(--fw-size-base); line-height: var(--fw-leading-normal); color: var(--fw-text); }
 .about h2 { margin: 2.5rem 0 .75rem; font-size: var(--fw-size-xl); line-height: var(--fw-leading-snug); color: var(--fw-heading); }

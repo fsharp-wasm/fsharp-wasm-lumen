@@ -1,16 +1,17 @@
-// End-to-end: the rewrite as the page holds it.  dist/site/next/ (LumenApp.wasm + the page) runs in a real Chromium (WebAssembly GC) behind the runtime of the platform
-// (boot.js, gfx.js): the scene graph draws the court, the shell takes the events, the module plays and stores.  tests/Lumen.Tests judges the rules without a screen; this is the proof
-// that the pointer, the keys, the sound and the best score arrive in the module, that the drawing is on the canvas, and that the page says what the canvas cannot.
-//   bash build/compile.sh game/Lumen.Browser dist/next && node build/site.mjs --no-card && node tests/e2e/next.mjs
-import { fileURLToPath } from 'node:url';
-import { serve, launch, checker } from '../../lib/runtime/tests/e2e/lib.mjs';
+// End-to-end: the WasmGC scene graph version of Lumen (the root of the site) as the page holds it.  dist/site (LumenApp.wasm + the page) runs below the path of the project page in a
+// real Chromium (WebAssembly GC) behind the runtime of the platform (boot.js, gfx.js): the scene graph draws the court, the shell takes the events, the module plays and stores.
+// tests/Lumen.Tests judges the rules without a screen; this is the proof that the pointer, the keys, the sound and the best score arrive in the module, that the drawing is on the
+// canvas, that the page says what the canvas cannot, and what a crawler or a link preview finds in its HTML.
+//   bash build/compile.sh game/Lumen.Browser dist/scene && node build/site.mjs --no-card && node tests/e2e/scene.mjs
+import { launch, checker } from '../../lib/runtime/tests/e2e/lib.mjs';
+import { openSite } from './site.mjs';
+import { checkDocument } from './document.mjs';
 
-const root = fileURLToPath(new URL('../../dist/site', import.meta.url));
-const { server, base } = await serve(root);
+const { server, base, site } = await openSite();
 const { check, failures } = checker();
 // the sound is judged by what reaches the audio context, which a headless page may start only when it is allowed to without a gesture
 const { browser, page, errors } = await launch(['--autoplay-policy=no-user-gesture-required']);
-const home = `${base}/next/`;
+const home = site;
 
 const requests = [];
 page.on('request', (r) => requests.push(r.url()));
@@ -75,6 +76,12 @@ const startBot = () => page.evaluate(() => {
 const stopBot = () => page.evaluate(() => { window.botDone = true; });
 
 try {
+  // ── what is in the HTML: a crawler that runs no script, a link preview ────────────────────────
+  await checkDocument(page, check, { address: home, site, path: '', name: 'Lumen' });
+  const html = await (await page.request.get(home)).text();
+  check('the page says it is the WasmGC scene graph version, and the way to the JS version is a link that leads there',
+    /<p class="edition"><strong>WasmGC scene graph version<\/strong> <a href="js\/">JS version<\/a><\/p>/.test(html) && (await page.request.get(`${home}js/`)).ok() && /<strong>JS version<\/strong>/.test(await (await page.request.get(`${home}js/`)).text()));
+
   // ── the module and the page ────────────────────────────────────────────────────────────────
   await open(480, 900);
   const first = await game();

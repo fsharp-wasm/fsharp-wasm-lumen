@@ -10,9 +10,10 @@
     "publish:wasm": "bash build/build.sh --publish",
     "check:wasm": "bash build/build.sh --check",
     "test": "node tests/play.mjs",
-    "test:e2e": "node tests/e2e/lumen.mjs",
+    "test:e2e": "node tests/e2e/js-host.mjs",
     "site": "node build/site.mjs",
-    "test:page": "node tests/e2e/page.mjs",
+    "test:page": "node tests/e2e/js.mjs",
+    "test:scene": "node tests/e2e/scene.mjs",
     "card": "node build/card.mjs"
   },
   "devDependencies": {

@@ -68,11 +68,11 @@ jobs:
       - name: Build Lumen.wasm, and the committed module is its build
         run: bash build/build.sh --check
 
-      # the rewrite on the stack (scene graph, shell, runtime): its rules under .NET and as WebAssembly GC, then the module the page loads
-      - name: The rules of the rewrite, under .NET and as WebAssembly GC
+      # the WasmGC scene graph version (scene graph, shell, runtime): its rules under .NET and as WebAssembly GC, then the module the page at the root loads
+      - name: The rules of the scene graph version, under .NET and as WebAssembly GC
         run: bash build/test.sh
       - name: Build LumenApp.wasm
-        run: bash build/compile.sh game/Lumen.Browser dist/next
+        run: bash build/compile.sh game/Lumen.Browser dist/scene
 
       - name: The game without a screen
         run: node tests/play.mjs
@@ -81,18 +81,18 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npx playwright install --with-deps chromium
-      - name: The game behind its host, in Chromium
-        run: node tests/e2e/lumen.mjs
+      - name: The JS version behind its host, in Chromium
+        run: node tests/e2e/js-host.mjs
 
       # the page that GitHub Pages serves: the committed module (checked above), the page, its script and the look of the platform, with the content
       # security policy as a <meta>; tested below a path, as a project page is served.  .github/workflows/pages.yml publishes this artifact after a green run on main
-      - name: The page, as Pages serves it
+      - name: The site, as Pages serves it (the JS version at /js/)
         run: |
           node build/site.mjs
-          node tests/e2e/page.mjs
+          node tests/e2e/js.mjs
 
-      - name: The rewrite (/next/), behind the runtime of the platform, in Chromium
-        run: node tests/e2e/next.mjs
+      - name: The WasmGC scene graph version (the root of the site), behind the runtime of the platform, in Chromium
+        run: node tests/e2e/scene.mjs
 
       - uses: actions/upload-artifact@v7
         with:
@@ -101,7 +101,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: LumenApp.wasm
-          path: dist/next/LumenApp.wasm
+          path: dist/scene/LumenApp.wasm
       - uses: actions/upload-artifact@v7
         with:
           name: pages
