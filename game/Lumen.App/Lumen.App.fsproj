@@ -15,8 +15,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Lumen/Lumen.fsproj" />
-    <ProjectReference Include="../../lib/fsharp-wasm-core/FSharp.Wasm.Frame/FSharp.Wasm.Frame.fsproj" />
-    <ProjectReference Include="../../lib/graphics/src/FSharp.Graphics.SceneDsl/FSharp.Graphics.SceneDsl.fsproj" />
-    <ProjectReference Include="../../lib/gui/src/FSharp.Gui/FSharp.Gui.fsproj" />
+    <PackageReference Include="FSharp.Wasm.Frame" />
+    <PackageReference Include="FSharp.Graphics.SceneDsl" />
+    <PackageReference Include="FSharp.Gui" />
   </ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 // The page of the rewrite: it starts the module and says to a screen reader what the module cannot (the court is a drawing).  Everything else — the pointer, the keys, the sound, the best score —
 // is the module's own, through the runtime of the platform (runtime/gfx.js forwards the events, Browser.Audio and Browser.Storage are its imports).
-import { boot } from "../lib/runtime/runtime/boot.js";
-import { mount } from "../lib/runtime/runtime/gfx.js";
+import { boot } from "../node_modules/@fsharp-wasm/runtime/runtime/boot.js";
+import { mount } from "../node_modules/@fsharp-wasm/runtime/runtime/gfx.js";
 
 const $ = (id) => document.getElementById(id);
 const number = new Intl.NumberFormat("en-US");

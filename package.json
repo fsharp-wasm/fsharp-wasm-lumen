@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "playwright": "1.59.1"
+    "playwright": "1.59.1",
+    "@fsharp-wasm/runtime": "0.2.1-preview"
   }
 }

@@ -5,7 +5,7 @@ Keep the lantern aloft, clear the glass: a breakout, in two versions. The page o
 
 - **The WasmGC scene graph version (`game/`)** is a program of the platform's stack: the rules are a pure step function (`Sim.step`, 60 Hz, random numbers from a seed, every run a journal that
   replays to the same game), the game is a model, update and view of `FSharp.Gui`'s shell, the picture is a scene of `FSharp.Graphics`, and the canvas, the pointer, the keys, the sound and the best
-  score come from the runtime (`lib/runtime`). The page (`web/`) only starts the module and tells a screen reader what a drawing cannot.
+  score come from the runtime (`@fsharp-wasm/runtime`). The page (`web/`) only starts the module and tells a screen reader what a drawing cannot.
 - **The JS version (`wasm/Lumen.fs`)**, the first Lumen, compiled to WebAssembly GC by [fsharp-wasm](https://github.com/fsharp-wasm/fsharp-wasm); the page (`web/js/`, host `src/`) is its host: the canvas,
   the pointer and the keys, the sound, the best score in `localStorage`. The module asks the host for five things (`clear`, `cam`, `fillRect`, `fillCircle`, `tone`) and passes numbers only. It stays
   beside the other as the benchmark of what the stack saves.
@@ -21,9 +21,8 @@ The figures are of 2026-12-22; the scene graph version's step of the game costs 
 ## Build and test
 
 ```bash
-git submodule update --init lib/runtime
-export FSHARP_WASM_DIR=<a checkout of fsharp-wasm> FSHARP_COMPILER=<its vendor/fsharp/artifacts/bin/fsc/Release/net10.0/fsc.dll>
-bash build/build.sh              # wasm/Lumen.fs -> dist/Lumen.wasm, validated by wasm-tools
+npm install --ignore-scripts      # the glue of the runtime (@fsharp-wasm/runtime), no submodules
+bash build/build.sh              # wasm/Lumen.fs -> dist/Lumen.wasm, validated by wasm-tools (the compiler is the tool of .config/dotnet-tools.json)
 node tests/play.mjs              # the game without a screen, under Node: rules, levels, a pinned 40 seconds
 npm install --ignore-scripts && npx playwright install chromium
 node tests/e2e/js-host.mjs       # the JS version behind its host, in Chromium
@@ -47,7 +46,6 @@ The compiler is deterministic (the same revision compiles the same bytes, measur
 ## The rewrite
 
 ```bash
-git submodule update --init lib/runtime lib/fsharp-wasm-core lib/graphics lib/gui lib/wasmecto
 bash build/test.sh                                   # the rules, under .NET and compiled to WebAssembly GC
 bash build/compile.sh game/Lumen.Browser dist/scene  # dist/scene/LumenApp.wasm
 node build/site.mjs --no-card                        # dist/site: the scene graph version at /, the JS version at /js/ (needs dist/scene/LumenApp.wasm)
@@ -80,7 +78,7 @@ platform module it needs (`build/preview-path-prefix.ts`).
 
 `web/` is the page of the site, `web/js/` the page of the JS version, beside the React page of the platform (which stays as it is): semantic HTML with the facts of the game as text, `description`,
 canonical, Open Graph and Twitter tags, JSON-LD (`VideoGame`), a `<noscript>`, and what is said to a screen reader as the game changes. Each page says on its first line which version it is
-and links to the other. They carry no framework: the look is the platform's (`lib/runtime/runtime`: the bar, the tokens, light and dark), the game section keeps the colours of the court.
+and links to the other. They carry no framework: the look is the platform's (`@fsharp-wasm/runtime`, `runtime/`: the bar, the tokens, light and dark), the game section keeps the colours of the court.
 
 ```bash
 node build/site.mjs              # dist/site: the scene graph version at /, the JS version at /js/, the look; the figures of the text are read from the files

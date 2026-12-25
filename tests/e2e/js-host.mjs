@@ -5,7 +5,7 @@
 import { mkdirSync, copyFileSync, cpSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { serve, launch, checker } from '../../lib/runtime/tests/e2e/lib.mjs';
+import { serve, launch, checker } from '@fsharp-wasm/runtime/testing';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const site = `${root}dist/e2e`;

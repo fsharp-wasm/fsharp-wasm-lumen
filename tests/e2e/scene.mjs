@@ -3,7 +3,7 @@
 // tests/Lumen.Tests judges the rules without a screen; this is the proof that the pointer, the keys, the sound and the best score arrive in the module, that the drawing is on the
 // canvas, that the page says what the canvas cannot, and what a crawler or a link preview finds in its HTML.
 //   bash build/compile.sh game/Lumen.Browser dist/scene && node build/site.mjs --no-card && node tests/e2e/scene.mjs
-import { launch, checker } from '../../lib/runtime/tests/e2e/lib.mjs';
+import { launch, checker } from '@fsharp-wasm/runtime/testing';
 import { openSite } from './site.mjs';
 import { checkDocument } from './document.mjs';
 

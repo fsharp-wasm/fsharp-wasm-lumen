@@ -1,7 +1,7 @@
 // End-to-end: the JS version of Lumen (/js/) as GitHub Pages serves it — what build/site.mjs makes, below a path (/fsharp-wasm-lumen/), as the repository's project page is.
 // What a search engine or a link preview reads from the HTML before any script runs, what a keyboard and a screen reader find, and the game behind the real page.
 //   node build/site.mjs && node tests/e2e/js.mjs
-import { launch, checker } from '../../lib/runtime/tests/e2e/lib.mjs';
+import { launch, checker } from '@fsharp-wasm/runtime/testing';
 import { openSite } from './site.mjs';
 import { checkDocument } from './document.mjs';
 
