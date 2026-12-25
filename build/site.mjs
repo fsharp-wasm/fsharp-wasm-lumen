@@ -4,7 +4,7 @@
 //   /      the WasmGC scene graph version: web/, the module of game/ (build/compile.sh game/Lumen.Browser dist/scene makes dist/scene/LumenApp.wasm; $LUMEN_SCENE_WASM names another)
 //   /js/   the JS version, the first Lumen: web/js/, the committed module (public/lumen.wasm, which CI has checked against wasm/Lumen.fs), and its host (src/game/lumen-host.ts)
 //
-// The look of the platform (lib/runtime/runtime: the bar, the tokens) and web/lumen.css are shared.  Pages cannot send response headers, so the content security policy is a
+// The look of the platform (@fsharp-wasm/runtime, runtime/: the bar, the tokens) and web/lumen.css are shared.  Pages cannot send response headers, so the content security policy is a
 // <meta> as the first element of <head>, before any script or stylesheet it governs; the figures of the text (size of a module, lines of a game) are filled in from the files,
 // so that they are not written twice.
 import { build } from "esbuild";
@@ -47,7 +47,7 @@ const page = async (dir, entry, module, figures) => {
 rmSync(to, { recursive: true, force: true });
 mkdirSync(join(to, "runtime"), { recursive: true });
 for (const f of ["lumen.css", "scene.css", "favicon.svg", ...(card ? ["card.png"] : [])]) cpSync(at("web", f), join(to, f));
-for (const f of ["frame.js", "theme.css", "tokens.css", "logo.png"]) cpSync(at("lib/runtime/runtime", f), join(to, "runtime", f));
+for (const f of ["frame.js", "theme.css", "tokens.css", "logo.png"]) cpSync(at("node_modules/@fsharp-wasm/runtime/runtime", f), join(to, "runtime", f));
 
 const scene = await page("", "web/main.js", { from: sceneWasm, as: "LumenApp.wasm" }, {
   lines: String(lines(["game/Lumen/Level.fs", "game/Lumen/Sim.fs", "game/Lumen.App/Model.fs", "game/Lumen.App/View.fs", "game/Lumen.App/App.fs", "game/Lumen.Browser/LumenApp.fs"])),

@@ -1,7 +1,7 @@
 // The site as GitHub Pages serves it: dist/site (build/site.mjs) copied below the path of the repository's project page and served from a static server.
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { serve } from '../../lib/runtime/tests/e2e/lib.mjs';
+import { serve } from '@fsharp-wasm/runtime/testing';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const prefix = '/fsharp-wasm-lumen';

@@ -14,6 +14,6 @@
     <Compile Include="Sim.fs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../lib/fsharp-wasm-core/FSharp.Wasm.Sim/FSharp.Wasm.Sim.fsproj" />
+    <PackageReference Include="FSharp.Wasm.Sim" />
   </ItemGroup>
 </Project>

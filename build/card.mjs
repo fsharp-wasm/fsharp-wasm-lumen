@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { serve, launch } from "../lib/runtime/tests/e2e/lib.mjs";
+import { serve, launch } from '@fsharp-wasm/runtime/testing';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(root, "dist/card-site");
