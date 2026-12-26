@@ -28,7 +28,7 @@ mkdir -p "$OUT"
 rm -rf "$OUT/Lumen.wasm" "$OUT/Lumen.wat" "$OUT/wit"
 cd "$ROOT"
 dotnet tool restore > /dev/null
-dotnet fsharp-wasm "$PROJECT" --outDir "$OUT" --noCache
+${FW_WASM:-dotnet fsharp-wasm} "$PROJECT" --outDir "$OUT" --noCache
 wasm-tools validate "$OUT/Lumen.wasm" --features all
 echo "built: $OUT/Lumen.wasm ($(wc -c < "$OUT/Lumen.wasm") bytes)"
 
